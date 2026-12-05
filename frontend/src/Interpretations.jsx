@@ -1,4 +1,6 @@
 import React,{useState} from 'react';
+import {Lumi,OUTFITS} from './Lumi.jsx';
+import {ZodiacArtwork,ZODIAC} from './ZodiacLumi.jsx';
 
 export function Source({card}){
  return <span>{card.source}{card.source_url&&<> · <a href={card.source_url} target="_blank" rel="noreferrer">참고 자료 열기</a></>}<br/>{card.editorial_note}</span>;
@@ -10,14 +12,17 @@ export function Interpretations({data,code,signId}){
  const facets=[...new Set(profiles.map(c=>c.facet))];
  const selected=profiles.filter(c=>c.facet===facet&&
    ((c.subject_kind==='mbti'&&c.subject===code)||(c.subject_kind==='zodiac'&&c.subject===signId)));
+ const sign=data.signs.find(s=>s.id===signId);
  if(!selected.length)return null;
- return <section className="interpretation-library">
-  <div className="section-title"><div><div className="overline">A LITTLE LIBRARY OF PERSPECTIVES</div><h2>나의 성향을 일상에서 읽어보기</h2></div>
+ return <section className="interpretation-library profile-answer" id="profile-answer" aria-labelledby="profile-answer-title">
+  <div className="section-title reading-heading"><div className="reading-heading-copy"><span className="reading-step">02</span><div><div className="overline">A LITTLE LIBRARY OF PERSPECTIVES</div><h2 id="profile-answer-title">나의 성향을 일상에서 읽어보기</h2></div></div>
    <label>살펴볼 주제 <select value={facet} onChange={e=>setFacet(e.target.value)}>{facets.map(f=><option key={f}>{f}</option>)}</select></label></div>
-  <p>해설과 일상 사례 {data.chunks.length}개가 연결되어 있어요. 유형과 별자리를 바꾸고, 같은 주제의 두 관점을 살펴보세요.</p>
-  <div className="interpretation-cards">{selected.map(card=><article className="evidence" key={card.id}>
+  <p className="profile-introduction">{code}와 {sign.name}, 두 관점으로 나의 일상을 살펴보세요.</p>
+  <p className="profile-introduction">해설과 일상 사례 {data.chunks.length}개가 연결되어 있어요. 유형과 별자리를 바꾸고, 같은 주제의 두 관점을 살펴보세요.</p>
+  <div className="interpretation-cards">{selected.map(card=><article className="evidence profile-reading-card" key={card.id}>
+   <div className="profile-identity">{card.subject_kind==='mbti'?<><div className="profile-type-art"><Lumi code={code}/></div><div><span className="profile-kind">MY TYPE</span><h3>{code}</h3><span className="profile-identity-note">{OUTFITS[code]?.[1]}</span></div></>:<><div className="zodiac-halo profile-zodiac-art"><ZodiacArtwork id={signId} name={sign.name}/></div><div><span className="profile-kind">MY STAR SIGN</span><h3>{sign.name}</h3><span className="profile-identity-note">{ZODIAC[signId][2]}</span></div></>}</div>
    <div className="card-meta"><span>{card.subject_kind==='mbti'?'유형 해설':'별자리 해설'}</span><span>{card.facet}</span></div>
-   <h3>{card.title}</h3><p>{card.text}</p>
+   <h4 className="profile-card-title">{card.title}</h4><p>{card.text}</p>
    <p className="fine">{card.traits.map(key=>data.traits.find(t=>t.id===key)?.title).join(' · ')}</p>
    <p>{data.suggestions.find(t=>t.id===card.tips[0])?.text}</p>
    <details><summary>출처와 연결 확인</summary><p><Source card={card}/><br/>{card.id} · {card.document_id}<br/>
