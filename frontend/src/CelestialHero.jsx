@@ -1,5 +1,6 @@
 import React from 'react';
 import {Lumi,OUTFITS} from './Lumi.jsx';
+import {FirstJourney} from './FirstJourney.jsx';
 
 const base=import.meta.env.BASE_URL;
 
@@ -20,17 +21,10 @@ export function CelestialHero({code='INTJ'}){
    <div className="celestial-promises"><span>나를 읽는 재미</span><i aria-hidden="true">✧</i><span>연결을 발견하는 즐거움</span><i aria-hidden="true">✧</i><span>나만의 작은 한 걸음</span></div>
    <div className="celestial-motto"><span aria-hidden="true"/>A little insight. One small action.</div>
   </div>
-  <div className="celestial-scene">
-   <div className="celestial-halo" aria-hidden="true"><span className="halo-star">✧</span><span className="halo-star second">✦</span></div>
-   <div className="celestial-orbit" aria-hidden="true"/>
-   <a className="tarot-artwork" href={`${base}tarot/`} aria-label="은둔자 카드와 함께 타로 카드 펼치기">
-    <img className="hero-card hero-card-back" src={`${base}celestial/card-back.webp`} alt="" width="420" height="630" decoding="async"/>
-    <img className="hero-card hero-card-star" src={`${base}celestial/the-star.webp`} alt="" width="420" height="630" decoding="async"/>
-    <img className="hero-card hero-card-hermit" src={`${base}celestial/the-hermit.webp`} alt="별과 금빛 등불 속에서 자신의 길을 찾는 은둔자 타로 원본 그림" width="760" height="1140" fetchPriority="high" decoding="async"/>
-   </a>
+  <div className="celestial-scene celestial-journey-scene">
+   <FirstJourney/>
    <div className="celestial-guide" aria-hidden="true"><Lumi code={code} colorOverride="#ffe38d"/></div>
    <div className="celestial-guide-note"><span>LUMI IS WITH YOU</span>{(OUTFITS[code]||OUTFITS.INTJ)[3]}</div>
-   <div className="celestial-card-caption"><span>IX · THE HERMIT</span><small>Start with the light within.</small></div>
   </div>
  </section>;
 }
