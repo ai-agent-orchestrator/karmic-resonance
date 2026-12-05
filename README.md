@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="docs/teaser/Karmic-Resonance-30s-EN.mp4"><img src="docs/teaser/Karmic-Resonance-30s-EN.gif" alt="Karmic Resonance" width="960"></a>
+</p>
+
 **[카드 3장 뽑고 결과 보기](https://ai-agent-orchestrator.github.io/karmic-resonance/tarot/)**
 
 <table>
