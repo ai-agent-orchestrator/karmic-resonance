@@ -17,13 +17,12 @@ export function CelestialHero({code='INTJ'}){
    <div className="overline celestial-eyebrow"><span aria-hidden="true">✧</span> YOUR STORY IS STILL UNFOLDING</div>
    <h1 id="celestial-title">작은 빛을 따라,<br/><em>나의 이야기를 펼치다.</em></h1>
    <p className="celestial-description">타로의 상징과 루미의 작은 질문으로,<br/>오늘의 고민을 조금 다른 시선으로 만나요.</p>
-   <div className="celestial-actions"><a className="celestial-primary" href={`${base}tarot/`}><span aria-hidden="true">✦</span> 타로 카드 펼치기 <span aria-hidden="true">↗</span></a><a className="celestial-secondary" href="#lumi-dilemma">루미와 이야기하기 <span aria-hidden="true">↓</span></a></div>
+   <div className="celestial-actions"><a className="celestial-primary" href={`${base}tarot/`}><span aria-hidden="true">✦</span> 타로 카드 펼치기 <span aria-hidden="true">↗</span></a><span className="celestial-lumi-invite"><a className="celestial-secondary" href="#lumi-dilemma">루미와 이야기하기 <span aria-hidden="true">↓</span></a><span className="cta-lumi" aria-hidden="true"><Lumi code={code}/></span></span></div>
    <div className="celestial-promises"><span>나를 읽는 재미</span><i aria-hidden="true">✧</i><span>연결을 발견하는 즐거움</span><i aria-hidden="true">✧</i><span>나만의 작은 한 걸음</span></div>
    <div className="celestial-motto"><span aria-hidden="true"/>A little insight. One small action.</div>
   </div>
   <div className="celestial-scene celestial-journey-scene">
    <FirstJourney/>
-   <div className="celestial-guide" aria-hidden="true"><Lumi code={code} colorOverride="#ffe38d"/></div>
    <div className="celestial-guide-note"><span>LUMI IS WITH YOU</span>{(OUTFITS[code]||OUTFITS.INTJ)[3]}</div>
   </div>
  </section>;

@@ -28,7 +28,7 @@ export function StoryAnswer({data,result,paths,active,onSelect,code,signId}){
    <details className="answer-source"><summary>이 관점의 원문과 출처</summary><p><b>{path.chunk.title}</b><br/>{path.chunk.text}</p><p>{path.chunk.document_title} · {path.chunk.id}<br/><Source card={path.chunk}/></p></details>
   </article>
   {paths.length>1&&<div className="perspective-choices" role="group" aria-label="다른 연결된 관점"><span>다른 관점도 만나볼까요?</span><div>{paths.map((item,index)=><button key={item.chunk.id} type="button" aria-pressed={item===path} onClick={()=>onSelect(index)}>{data.traits.find(t=>t.id===item.trait)?.title}</button>)}</div></div>}
-  <details className="additional-action"><summary>오늘의 작은 행동 · 기존 제안과 실천 카드 보기</summary><DailyMission data={data} paths={paths} code={code} signId={signId} example={result.example}/></details>
+  <div className="main-action"><DailyMission data={data} paths={paths} code={code} signId={signId} example={result.example}/></div>
   <VectorNotes seeds={result.seeds}/>
  </section>;
 }
