@@ -11,3 +11,5 @@ frontend/dist/
 output/
 frontend/public/runtime/
 frontend/public/tarot/assets/
+data/chroma/
+data/postgres/

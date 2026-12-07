@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import ReadingShell from './App.jsx';
 import {createEmbedder} from './embedding.js';
 import {vectorSearch,expandGraph,makePrompt} from './search.js';
 import './style.css';
@@ -72,4 +73,4 @@ function App(){
  </>}
  <footer><div><b>✦ Explore Your Little Universe</b><p>A little insight. One small action.</p></div><p>공개 해설의 한국어 재서술, 직접 작성한 일상 예시와 재미용 성향 연결입니다. 공식 MBTI 검사·점성술 예측·진단·치료를 제공하지 않습니다.<br/>질문은 서버로 보내거나 저장하지 않습니다. 모델 다운로드 시 모델 호스트에 접속합니다.<br/>Neo4j에서 내보낸 공개 예시 그래프를 사용하며, 실행 중 DB에 접속하지 않습니다.</p></footer></main></>;
 }
-createRoot(document.getElementById('root')).render(<><LumiSky/><App/></>);
+createRoot(document.getElementById('root')).render(<ReadingShell><LumiSky/><App/></ReadingShell>);

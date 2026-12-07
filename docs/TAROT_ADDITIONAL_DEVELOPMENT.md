@@ -11,7 +11,7 @@
 
 | 작업 | 완료 기준 |
 | --- | --- |
-| 최신 메인과 서버 리딩 통합 | 카드 UI의 API 계약과 세션 소유권 처리를 맞추고, 뽑기 → 진행 이벤트 → 리포트 → 재접속·재개를 현재 화면에서 검증합니다. 공개 Lumi Dilemma와 타로 미리보기의 회귀도 확인합니다. |
+| 실제 서비스로 통합 리딩 검증 | 통합 브랜치에서 현재 Lumi Dilemma, 공개 타로 미리보기, 서버 리딩을 서로 다른 빌드로 확인했습니다. 실제 3DB·LLM으로 뽑기·리포트·재접속·재개를 다시 검증합니다. |
 | 실제 LLM과 리포트 품질 검증 | 실제 모델로 생성·의미 검수·근거 인용·재작성 상한을 확인합니다. 같은 질문과 카드로 벡터 단독, 그래프 결합, 검수 추가를 비교하고 관련성·인용 누락·방향 오류·지연을 기록합니다. |
 | 해설 코퍼스 확장 | 현재 연결 시험에서 사용한 Chroma 780개를 바탕으로 출처와 판본을 검수한 위치·주제·관점별 해설을 확장합니다. 원래 계획의 장기 목표는 기존 자료 포함 총 14,640~35,700개입니다. |
 | 배포·운영 검증 | Docker Compose 기동과 실제 모바일 성능을 확인하고, 서버 공개 전 인증·요청 및 비용 제한·보관과 삭제·프로세스 복구를 마련합니다. |
@@ -29,7 +29,7 @@ The public site is a static app. In the server reading branches, PostgreSQL stor
 
 | Work | Completion criteria |
 | --- | --- |
-| Integrate server readings with current main | Align the card UI with the API contract and session ownership flow. Verify the confirmed draw, progress, report, reconnection, and resume in the current UI, with regression checks for public Lumi Dilemma and the tarot preview. |
+| Verify the integrated reading with live services | The integration branch verifies the current Lumi Dilemma, public tarot preview, and opt-in server reading in separate builds. Repeat the draw, report, reconnect, and resume checks with the configured databases and a real model. |
 | Validate a real LLM and report quality | Test generation, semantic review, citations, and the rewrite limit with a real model. Compare vector-only retrieval, graph-assisted retrieval, and graph-assisted retrieval with review using fixed questions and draws. Record relevance, missing citations, orientation errors, and latency. |
 | Expand the interpretation corpus | Build on the 780 Chroma entries used for the initial integration trial. Add reviewed, source-linked, versioned passages across spread positions, topics, and facets. The original long-term target is 14,640–35,700 total entries, including the existing corpus. |
 | Verify deployment and operations | Verify Docker Compose startup and performance on real mobile devices. Before public server release, set up authentication, request and cost limits, retention and deletion, and process recovery. |

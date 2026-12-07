@@ -57,12 +57,12 @@ Use a current Chrome or Edge browser; the first real search downloads a model. S
 
 | Work | Completion criteria |
 | --- | --- |
-| Integrate server readings with current main | Align the card UI with the API contract and session ownership flow. Verify the confirmed draw, progress, report, reconnection, and resume in the current UI, with regression checks for public Lumi Dilemma and the tarot preview. |
+| Verify the integrated reading with live services | The current UI and opt-in server reading were exercised together with a test backend. Repeat the draw, report, reconnect, and resume checks with the configured PostgreSQL, Neo4j, Chroma, and real model. |
 | Validate a real LLM and report quality | Test generation, semantic review, citations, and the rewrite limit with a real model. Compare vector-only retrieval, graph-assisted retrieval, and graph-assisted retrieval with review using fixed questions and draws. Record relevance, missing citations, orientation errors, and latency. |
 | Expand the interpretation corpus | Build on the 780 Chroma entries used for the initial integration trial. Add reviewed, source-linked, versioned passages across spread positions, topics, and facets. The original long-term target is 14,640–35,700 total entries, including the existing corpus. |
 | Verify deployment and operations | Verify Docker Compose startup and performance on real mobile devices. Before public server release, set up authentication, request and cost limits, retention and deletion, and process recovery. |
 
-[Development plan and branch validation notes](docs/TAROT_ADDITIONAL_DEVELOPMENT.md)
+[Development plan and branch validation notes](docs/TAROT_ADDITIONAL_DEVELOPMENT.md) · [Local reading setup](docs/TAROT_RUNBOOK.md)
 
 PostgreSQL stores the confirmed draw and question. LangGraph uses Neo4j evidence paths and Chroma passages to draft and validate the report, then resumes the same session if interrupted.
 
