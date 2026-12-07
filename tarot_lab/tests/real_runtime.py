@@ -14,4 +14,5 @@ class RealStoresFakeLLMRuntime(Runtime):
             raise RuntimeError('Real integration stores must be prepared')
         self.llm=FakeLLM();self.stack.callback(self.llm.close);self.status['llm']='ok'
         saver=self.stack.enter_context(postgres_checkpointer(self.settings.postgres_dsn))
-        self.workflow=ReadingWorkflow(self.repo,self.graph_repository,self.vector_repository,self.embedder,self.llm,saver)
+        self.workflow=ReadingWorkflow(self.repo,self.graph_repository,self.vector_repository,self.embedder,self.llm,saver,
+                                      evidence=self.evidence)

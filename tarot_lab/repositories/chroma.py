@@ -10,13 +10,13 @@ from tarot_lab.errors import ProfileMismatch, VectorUnavailable
 def collection_name(profile,dataset=DATASET_VERSION):
     return f'lumi_{dataset}_{hashlib.sha256(profile.encode()).hexdigest()[:8]}'
 
-def metadata(chunk):
+def metadata(chunk, dataset=DATASET_VERSION):
     fields=('title','category','document_id','document_title','source','source_url','source_kind',
             'reviewed_on','editorial_note','card_id','orientation','position','topic','locale','content_hash')
     result={key:chunk.get(key) or '' for key in fields}
     result['content_hash']=chunk.get('content_hash') or content_hash(chunk)
     result.update(traits=json.dumps(chunk.get('traits',[])),tips=json.dumps(chunk.get('tips',[])),
-                  dataset_version=DATASET_VERSION)
+                  dataset_version=dataset)
     return result
 
 class ChromaRepository:
@@ -58,7 +58,7 @@ class ChromaRepository:
         for offset in range(0,len(chunks),100):
             rows=chunks[offset:offset+100]
             self.collection.upsert(ids=[r['id'] for r in rows],documents=[r['text'] for r in rows],
-                embeddings=vectors[offset:offset+100],metadatas=[metadata(r) for r in rows])
+                embeddings=vectors[offset:offset+100],metadatas=[metadata(r,self.dataset) for r in rows])
 
     def _search(self,vector,where,k):
         validate_vector(vector)

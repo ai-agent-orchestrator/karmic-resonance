@@ -31,7 +31,13 @@ def retrieve_semantic(state,*,services):
     services.repo.event(state['session_id'],'retrieval.completed',{'chunks':len(unique)})
     return {'chunks':list(unique.values()),'retrieval_comparison':comparison}
 
+def verified_state(state, services):
+    if services.evidence is None:
+        return state
+    return state | {'chunks': services.evidence.verify(state['dataset_version'], state['chunks'])}
+
 def generate(state,*,services):
+    state=verified_state(state,services)
     # Never spend a generation call when a selected direction has no source.
     missing=any(not any(c.get('card_id')==d['card_id'] and c.get('orientation')==d['orientation']
                         for c in state['chunks']) for d in state['draws'])
@@ -41,14 +47,16 @@ def generate(state,*,services):
     return {'draft':draft,'rewrite_count':state['rewrite_count']+(1 if state.get('validation_errors') else 0)}
 
 def validate(state,*,services):
+    state=verified_state(state,services)
     errors=validate_report(state)
     if not errors: errors=services.llm.critique(state)
     return {'validation_errors':errors}
 
 def persist_report(state,*,services):
+    state=verified_state(state,services)
     ids=sorted({id for s in state['draft']['sections'] for id in s['citations']})
     report=state['draft']|{'markdown':render_markdown(state['draft']),
-                           'sources':[{key:c.get(key,'') for key in ('id','title','text','source','source_url','card_id','orientation')} for c in state['chunks']],
+                           'sources':[{key:c[key] for key in ('id','title','text','source','source_url','card_id','orientation','evidence_address') if key in c} for c in state['chunks']],
                            'graph_paths':state['graph_paths'],'model_id':services.llm.model_id}
     services.repo.save_report(state['session_id'],report,ids,{'errors':[],'rewrites':state['rewrite_count']},services.llm.model_id)
     return {'status':'completed','error_code':None}

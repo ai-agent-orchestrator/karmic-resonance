@@ -15,9 +15,11 @@ class IntegratedWorkflowTests(unittest.TestCase):
         from tarot_lab.repositories.postgres import PostgresRepository,token_hash
         from tarot_lab.repositories.neo4j import Neo4jRepository
         from tarot_lab.repositories.chroma import ChromaRepository
+        from tarot_lab.repositories.evidence import TarotEvidenceRepository
         from tarot_lab.workflow.graph import ReadingWorkflow,postgres_checkpointer
         embedder=LiteRTEmbeddings()
         repo=PostgresRepository(postgres(),embedder.profile);repo.open()
+        evidence=TarotEvidenceRepository(repo.pool)
         vector=None;session_id=None
         try:
             vector=ChromaRepository(chroma_path(),embedder.profile)
@@ -26,15 +28,17 @@ class IntegratedWorkflowTests(unittest.TestCase):
             with get_driver() as driver:
                 graph=Neo4jRepository(driver,database())
                 with postgres_checkpointer(postgres(),setup=True) as saver:
-                    flow=ReadingWorkflow(repo,graph,vector,embedder,FakeLLM(fail_once=True),saver)
+                    flow=ReadingWorkflow(repo,graph,vector,embedder,FakeLLM(fail_once=True),saver,evidence=evidence)
                     with self.assertRaises(RuntimeError): flow.run(session_id)
                 graph.meaning_paths=Mock(side_effect=AssertionError('Saved retrieval must not run again'))
                 with postgres_checkpointer(postgres()) as saver:
-                    flow=ReadingWorkflow(repo,graph,vector,embedder,FakeLLM(),saver)
+                    flow=ReadingWorkflow(repo,graph,vector,embedder,FakeLLM(),saver,evidence=evidence)
                     result=flow.run(session_id)
                     self.assertEqual(result['status'],'completed')
                     self.assertEqual(result['draws'],draws)
                     self.assertTrue(result['report']['sources'])
+                    self.assertTrue(all(source['evidence_address']['text_sha256']
+                                        for source in result['report']['sources']))
                     saver.delete_thread(session_id)
         finally:
             if session_id:

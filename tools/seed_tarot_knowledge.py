@@ -9,13 +9,14 @@ from lumi_core.catalog.tarot import CARDS, meanings
 from lumi_core.catalog.zodiac import SIGN_ELEMENTS
 from lumi_core.corpus.lumi import cards
 from lumi_core.corpus.chunk import embedding_text
+from lumi_core.corpus.evidence import EvidenceLedger
 from lumi_core.embedding.litert import LiteRTEmbeddings, DIMENSIONS
-from lumi_core.graph.client import get_driver, database, run
 from lumi_core.graph.seeds import MBTI_SEED, ZODIAC_SEED, trait_rows, sign_rows
-from lumi_core.settings import ROOT, chroma_path
+from lumi_core.settings import ROOT, chroma_path, postgres
 from lumi_core.versions import DATASET_VERSION, MAPPING_VERSION
 from tarot_lab.fixtures.meanings_v1 import tarot_chunks, validate_chunks
 from tarot_lab.repositories.chroma import ChromaRepository
+from tarot_lab.repositories.evidence import PUBLIC_TAROT_SCOPE, source_span
 
 CARDS_SEED='''UNWIND $cards AS row
 MERGE (c:TarotCard {card_id:row.card_id}) SET c += row, c.dataset_id=$dataset
@@ -49,6 +50,8 @@ SET r.effect=row.rule_effects[trait],
 MERGE (m)-[:HAS_RULE]->(r) MERGE (r)-[:RELATES_TO]->(t) MERGE (r)-[:FROM_SOURCE]->(s)'''
 
 def seed_graph(rows):
+    from lumi_core.graph.client import get_driver, database, run
+
     with get_driver() as driver:
         for label,key in [('TarotCard','card_id'),('TarotMeaning','meaning_id'),('InterpretationRule','id'),('Element','id'),('Archetype','id')]:
             run(driver,f'CREATE CONSTRAINT tarot_{label.lower()} IF NOT EXISTS FOR (n:{label}) REQUIRE n.{key} IS UNIQUE')
@@ -82,13 +85,23 @@ def seed_chroma(rows):
         repository.close()
     finally: embedder.close()
 
+def seed_evidence(rows):
+    import psycopg
+
+    spans = [source_span(row) for row in cards() + rows]
+    with psycopg.connect(postgres()) as connection:
+        manifest = EvidenceLedger(connection, PUBLIC_TAROT_SCOPE, DATASET_VERSION).publish(spans)
+    print(f'PostgreSQL evidence: {len(spans)} spans; {manifest}')
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dataset',default=DATASET_VERSION,choices=[DATASET_VERSION])
     parser.add_argument('--neo4j',action='store_true'); parser.add_argument('--chroma',action='store_true')
+    parser.add_argument('--postgres', action='store_true', help='Publish the source evidence release')
     args=parser.parse_args()
-    if not(args.neo4j or args.chroma): parser.error('Select --neo4j and/or --chroma')
+    if not(args.neo4j or args.chroma or args.postgres): parser.error('Select --postgres, --neo4j or --chroma')
     rows=tarot_chunks(); validate_chunks(rows)
+    if args.postgres: seed_evidence(rows)
     if args.neo4j: seed_graph(rows); print(f'Neo4j: 78 cards, 156 meanings, {len(rows)} authored chunks')
     if args.chroma: seed_chroma(rows)
 

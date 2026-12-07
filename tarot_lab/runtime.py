@@ -9,7 +9,7 @@ class NotReady(LumiError):
 class Runtime:
     def __init__(self,settings=None):
         self.settings=settings
-        self.repo=self.graph_repository=self.vector_repository=self.embedder=self.llm=self.workflow=None
+        self.repo=self.evidence=self.graph_repository=self.vector_repository=self.embedder=self.llm=self.workflow=None
         self.status={key:'missing' for key in ('postgres','neo4j','chroma','embedding','llm')}
         self.stack=ExitStack()
 
@@ -19,6 +19,7 @@ class Runtime:
         from tarot_lab.repositories.postgres import PostgresRepository
         from tarot_lab.repositories.neo4j import Neo4jRepository
         from tarot_lab.repositories.chroma import ChromaRepository
+        from tarot_lab.repositories.evidence import TarotEvidenceRepository
         from tarot_lab.llm import CompatibleLLM
         from tarot_lab.workflow.graph import ReadingWorkflow,postgres_checkpointer
         self.settings=self.settings or load_settings()
@@ -31,7 +32,8 @@ class Runtime:
             candidate=PostgresRepository(self.settings.postgres_dsn,self.embedder.profile if self.embedder else 'embedding-unavailable')
             try:
                 candidate.open(); self.repo=candidate; self.stack.callback(candidate.close)
-                candidate.ping(); self.status['postgres']='ok'
+                self.evidence=TarotEvidenceRepository(candidate.pool)
+                candidate.ping(); self.evidence.ping(); self.status['postgres']='ok'
             except Exception:
                 candidate.close(); self.repo=None; self.status['postgres']='error'
         try:
@@ -54,13 +56,17 @@ class Runtime:
         if all(value=='ok' for value in self.status.values()):
             try:
                 saver=self.stack.enter_context(postgres_checkpointer(self.settings.postgres_dsn))
-                self.workflow=ReadingWorkflow(self.repo,self.graph_repository,self.vector_repository,self.embedder,self.llm,saver)
+                self.workflow=ReadingWorkflow(self.repo,self.graph_repository,self.vector_repository,self.embedder,self.llm,saver,
+                                              evidence=self.evidence)
             except Exception: self.status['postgres']='error'
 
     def health(self):
         for key,service in [('postgres',self.repo),('neo4j',self.graph_repository),('chroma',self.vector_repository)]:
             if service:
-                try: service.ping();self.status[key]='ok'
+                try:
+                    service.ping()
+                    if key=='postgres': self.evidence.ping()
+                    self.status[key]='ok'
                 except Exception: self.status[key]='error'
         return dict(self.status)
 

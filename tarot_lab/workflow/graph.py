@@ -33,10 +33,10 @@ def postgres_checkpointer(dsn,*,setup=False):
         yield saver
 
 class ReadingWorkflow:
-    def __init__(self,repo,graph_repository,vector_repository,embedder,llm,checkpointer):
+    def __init__(self,repo,graph_repository,vector_repository,embedder,llm,checkpointer,*,evidence=None):
         self.repo=repo
         self.services=SimpleNamespace(repo=repo,graph_repository=graph_repository,
-            vector_repository=vector_repository,embedder=embedder,llm=llm)
+            vector_repository=vector_repository,embedder=embedder,llm=llm,evidence=evidence)
         self.graph=build_graph(self.services,checkpointer)
 
     def run(self,session_id,*,locked=False):

@@ -35,10 +35,12 @@ docker compose --env-file .env.tarot -f tarot_lab/compose.yaml up -d
 .venv/Scripts/python -m tarot_lab.migrate
 # 모델이 없는 경우에만 다운로드
 .venv/Scripts/python -m mbti_lab.download_model
-.venv/Scripts/python -m tools.seed_tarot_knowledge --dataset tarot-v1 --neo4j --chroma
+.venv/Scripts/python -m tools.seed_tarot_knowledge --dataset tarot-v1 --postgres --neo4j --chroma
 ```
 
 마이그레이션은 `lumi.schema_migrations`로 적용 이력을 관리한다. 서비스 테이블은 `lumi`, 체크포인터 테이블은 `langgraph` 스키마에 생성한다. 기존 Neo4j 데이터는 지우지 않는다. Chroma는 임베디드 `PersistentClient`이며 별도 서버를 띄우지 않는다.
+
+기존 인덱스가 이미 있다면 마이그레이션 후 `--postgres`만 실행하고 서버를 재시작해도 된다. 원장과 Chroma 판본·본문·출처가 어긋나면 서버 리딩은 `evidence_mismatch`로 실패한다. [공통 근거 저장소 개발안](DB_EVIDENCE_PLAN.ko.md)에 재사용 범위와 검증 절차가 있다.
 
 현재 지식 범위는 카드 78장, 의미 156개, 타로 해설 180개(모든 의미의 일반 해설 156개 + 탑·별·은둔자의 상황별 24개)다. Chroma 총량은 기존 600개 포함 **780개**다. 타로 `RagChunk`의 벡터는 Neo4j에 저장하지 않으며 정적 `graph.json`에도 넣지 않는다. 향후 타로 780개·수만 개 해설 목표는 별도 콘텐츠 작업이다.
 
