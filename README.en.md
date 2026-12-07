@@ -1,94 +1,34 @@
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/tarot/designed/hermit.svg" alt="The Hermit — Lumi and golden gears" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/designed/tower.svg" alt="The Tower — Lumi and golden gears" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/designed/star.svg" alt="The Star — Lumi and golden gears" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/back.png" alt="Card back — Lumi multi-agent orchestration" width="220" height="330"></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/images/tarot/designed/hierophant.svg" alt="V The Hierophant — 교황" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/designed/wheel-of-fortune.svg" alt="X Wheel of Fortune — 운명의 수레바퀴" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/designed/devil.svg" alt="XV The Devil — 악마" width="220" height="330"></td>
-    <td align="center"><img src="docs/images/tarot/designed/world.svg" alt="XXI The World — 세계" width="220" height="330"></td>
-  </tr>
-</table>
-
-**Card galleries:** [Major Arcana · 22](docs/TAROT_MAJOR_ARCANA_GALLERY.md) · [Wands · 14](docs/TAROT_WANDS_GALLERY.md) · [Cups · 14](docs/TAROT_CUPS_GALLERY.md) · [Swords · 14](docs/TAROT_SWORDS_GALLERY.md) · [Pentacles · 14](docs/TAROT_PENTACLES_GALLERY.md)
-
-22 Major Arcana fronts, a shared back, and four 14-card Minor Arcana sheets uploaded. Individual minor-card files, artwork checks, and server integration remain.
-
-**Reflection → change → renewal.** Seven custom Lumi cards and a shared orchestration-themed back. A preview of the tarot card draw. **[Draw three cards and see your reading](https://ai-agent-orchestrator.github.io/karmic-resonance/tarot/?lang=en)**
-
 # Karmic Resonance
 
-[한국어](README.md) | **English**
+[한국어](README.md) · **English**
 
-**A database schema practice project using Neo4j + PostgreSQL + Chroma.** Model MBTI, horoscopes, and tarot readings in the database suited to each responsibility: graph relationships, relational profiles and reading sessions, and interpretation texts with vector embeddings.
+[![Karmic Resonance 16-second animation. The Hermit's lantern, the Tower, and starlight](docs/teaser/Karmic-Resonance-First-Journey.gif)](https://ai-agent-orchestrator.github.io/karmic-resonance/)
 
-<img src="docs/images/lumi.svg" alt="Lumi, a little star companion" width="480">
+[Live site](https://ai-agent-orchestrator.github.io/karmic-resonance/) · [Explore a question with Lumi Dilemma](https://ai-agent-orchestrator.github.io/karmic-resonance/#lumi-dilemma) · [Draw three tarot cards in English](https://ai-agent-orchestrator.github.io/karmic-resonance/tarot/?lang=en)
 
-## Serverless · Google LiteRT-LM explained
+Karmic Resonance uses MBTI, zodiac signs, and tarot as prompts to reflect on everyday choices and find one small action. It also serves as a database design lab. Neo4j connects symbols and traits, PostgreSQL records sessions and confirmed draws, and Chroma retrieves relevant passages.
 
-**1. Implementation in progress — improving browser search from the current public Beta.**
+## Available now
 
-The current Beta is a static React app for exploring 600 MBTI and zodiac interpretations and scenarios. It uses a public snapshot built in Neo4j and Google LiteRT-LM embedding search in the browser. Lumi is a small guide character.
+- **Lumi Dilemma** lets you choose an MBTI type and zodiac sign, enter a question, and explore related passages, graph connections, and a small action. The React app searches 600 interpretations and scenarios using a public Neo4j snapshot and Google LiteRT-LM embeddings in the browser. Questions stay on your device. The first search downloads a model of about 165 MB and requires a recent version of Chrome or Edge. [Run and build guide](docs/STATIC_REACT_RAG.md) · [Corpus and sources](docs/INTERPRETATION_CORPUS.md)
+- **Tarot preview** draws three cards from the 22 Major Arcana and shows short reflection prompts for upright or reversed cards. The draw and prompts run in the browser. [22 Major Arcana](docs/TAROT_MAJOR_ARCANA_GALLERY.md) · [14 Wands](docs/TAROT_WANDS_GALLERY.md) · [14 Cups](docs/TAROT_CUPS_GALLERY.md) · [14 Swords](docs/TAROT_SWORDS_GALLERY.md) · [14 Pentacles](docs/TAROT_PENTACLES_GALLERY.md)
+- **Local Neo4j lab** lets you query the shared traits connecting MBTI types and 12 zodiac signs. [Local setup and checks](mbti_lab/README.md) · [Zodiac graph lab](docs/ASTROLOGY_LAB.md)
+- **30-second teaser** is also available. [English video](docs/teaser/Karmic-Resonance-30s-EN.mp4)
 
-**[Open the Beta](https://ai-agent-orchestrator.github.io/explore-your-little-universe/)** · [Run and build instructions](docs/STATIC_REACT_RAG.md) · [Corpus and sources](docs/INTERPRETATION_CORPUS.md) · [Previous version v1](https://github.com/ai-agent-orchestrator/karmic-resonance/tree/v1)
+## Server reading status
 
-Use a current Chrome or Edge browser; the first real search downloads a model. The server mode below is a separate next-step design.
+The public site is a static app. In the server reading branches, PostgreSQL stores the question and three confirmed cards with their orientations and positions. Neo4j finds evidence paths, Chroma retrieves passages, and LangGraph drafts, validates, revises up to twice, saves, and resumes the reading.
 
-## Tarot + three databases + LangGraph (initial trial design)
+- **Server prototype** includes 78 cards and 156 upright and reversed meanings, transactional draws, versioned evidence retrieval, LangGraph checkpoints, FastAPI, SSE progress, and React session recovery. The branch records integration tests using all three databases and LiteRT, with FakeLLM for drafting and review. [Implementation and validation](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_IMPLEMENTATION_STATUS.md) · [Runbook](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_RUNBOOK.md)
+- **Separate card UI branch** has the 78-card shuffle and reveal, progress and report screens, and a mock API for testing the contract. [Card UI implementation](https://github.com/ai-agent-orchestrator/karmic-resonance/tree/feat/tarot-card-ui)
 
-**This server mode is a design. Tarot draws, PostgreSQL, Chroma, LangGraph, and a generative LLM are not implemented in the current public Beta.** Extend the MBTI and horoscope model with **78 tarot cards × upright/reversed = 156 meanings**, separating relationships, interpretations, and sessions.
+### Remaining development
 
-| Component | Data and responsibility |
+| Work | Completion criteria |
 | --- | --- |
-| **PostgreSQL** | Profile snapshots, questions, sessions and draw history, three-card positions and orientations, execution status and reports. PostgreSQL-backed LangGraph checkpoints resume the same session after interruption. |
-| **Neo4j** | MBTI, zodiac signs, cards, elements, symbols, and source-backed editorial rules. Bounded 2–3-hop queries return interpretation keywords and evidence paths. |
-| **Chroma** | Original interpretation texts and embeddings by orientation and context. Search with the question and graph keywords while filtering by drawn card, orientation, and dataset edition. |
-| **LangGraph** | Load confirmed draws → graph lookup → semantic retrieval → draft → validation → save, with bounded rewrites and resume. |
-| **React + FastAPI** | Card shuffle/flip presentation, session APIs, and progress events. The server confirms the draw and the UI reveals those same three cards. |
+| Integrate server readings with current main | Align the card UI with the API contract and session ownership flow. Verify the confirmed draw, progress, report, reconnection, and resume in the current UI, with regression checks for public Lumi Dilemma and the tarot preview. |
+| Validate a real LLM and report quality | Test generation, semantic review, citations, and the rewrite limit with a real model. Compare vector-only retrieval, graph-assisted retrieval, and graph-assisted retrieval with review using fixed questions and draws. Record relevance, missing citations, orientation errors, and latency. |
+| Expand the interpretation corpus | Build on the 780 Chroma entries used for the initial integration trial. Add reviewed, source-linked, versioned passages across spread positions, topics, and facets. The original long-term target is 14,640–35,700 total entries, including the existing corpus. |
+| Verify deployment and operations | Verify Docker Compose startup and performance on real mobile devices. Before public server release, set up authentication, request and cost limits, retention and deletion, and process recovery. |
 
-### How one reading connects the stores
-
-The planned server flow starts with a profile such as INTJ / Aquarius and a question about facing change. PostgreSQL answers **who asked what and which cards were drawn**; Neo4j answers **how the selected profile and card meanings connect through symbols and editorial rules**; Chroma answers **which interpretation passages best explain those connections for this question**. Shared identifiers and dataset versions connect the results.
-
-1. **React + FastAPI → PostgreSQL:** Confirm three cards, orientations, and positions on the server. Save the profile snapshot, question, and draw in one transaction. Retries and resume reuse the confirmed draw.
-2. **PostgreSQL → Neo4j:** LangGraph loads the session and queries bounded, source-backed paths for the selected MBTI, zodiac sign, and card meanings, returning evidence paths and keywords.
-3. **Neo4j → Chroma:** Search with the question and graph keywords. Filter each card's passages by `card_id`, `orientation`, and `dataset_version`; return original text, chunk IDs, and sources.
-4. **Chroma → LangGraph:** Generate a grounded draft and validate the three cards, orientations, and citations. Allow at most two rewrites; insufficient evidence ends in a needs-evidence state.
-5. **LangGraph → PostgreSQL → React:** Save the final report, evidence IDs, and validation results; deliver progress and results through FastAPI. PostgreSQL-backed checkpoints resume the same session after interruption.
-
-This practices relational keys, constraints, and transactions; graph modeling and path queries; and vector ingestion, retrieval, and metadata filters. Confirm the session first and read a fixed knowledge edition rather than using a distributed transaction across all three stores. These are planned server capabilities.
-
-### Database schema practice
-
-| Store | Planned schema and practice |
-| --- | --- |
-| **PostgreSQL** | `profiles`, `reading_sessions`, `reading_draws`, `reading_reports`, `reading_events`, plus dedicated checkpointer tables. Practice keys, constraints, transactions, profile snapshots, and session resume. |
-| **Neo4j** | `MbtiType`, `ZodiacSign`, `SharedTrait`, `TarotCard`, `TarotMeaning`, `Element`, `Archetype`, `InterpretationRule`, and source nodes. Separate 78 card identities from 156 meanings and query evidence paths. |
-| **Chroma** | Interpretation texts and embeddings with metadata such as `card_id`, `orientation`, `topic`, `dataset_version`, and `source_url`. Practice ingestion, semantic search, metadata filtering, and source tracing. |
-
-These schemas are planned. See the [detailed schema and trial design](docs/TAROT_3DB_LANGGRAPH_PLAN.md) and [implementation handoff](docs/CLAUDE_TAROT_IMPLEMENTATION.md).
-
-The proposed flow is confirmed draw → graph context → card/direction-filtered retrieval → cited draft → validation → saved report. Rewriting is capped at two attempts; missing evidence ends in a needs-evidence state. Resuming never redraws the cards.
-
-The initial content target is 780 tarot chunks plus the existing 600 texts, for 1,380 total. This is an authoring target, not an implemented corpus. Symbolic readings support reflection and database learning; they are not validated personality, compatibility, or future predictions.
-
-## Neo4j lab — MBTI + 12 zodiac signs
-
-The original graph lab remains available:
-
-- [12 zodiac signs + MBTI graph](docs/ASTROLOGY_LAB.md)
-- [Original MBTI web lab](mbti_lab/README.md)
-- [Earlier SQLite-based three-database experiment](docs/THREE_DB_COLLAB_PLAN.md) — historical reference; the final design uses PostgreSQL, Neo4j, and Chroma as described above
-
-Use Python 3.12 and a dedicated local Neo4j database named `mbti-zodiac`. See [database separation](docs/DATABASE_SEPARATION.md) and the Korean README for setup. Connection settings stay in local, ignored files.
-
-```cypher
-MATCH p = (:MbtiType {code:'INTJ'})-[:HAS_TRAIT]->(:SharedTrait)
-          <-[:HAS_TRAIT]-(:ZodiacSign {name:'물병자리'})
-RETURN p;
-```
-
-The fictional content supports graph-learning and entertainment. It is not an official MBTI test, astrology forecast, compatibility score, diagnosis, or treatment recommendation.
+[Original three-database and LangGraph design](docs/TAROT_3DB_LANGGRAPH_PLAN.md) · [Implementation handoff](docs/CLAUDE_TAROT_IMPLEMENTATION.md)
