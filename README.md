@@ -39,11 +39,11 @@ The current Beta is a static React app for exploring 600 MBTI and zodiac interpr
 
 **[Open Lumi Dilemma](https://ai-agent-orchestrator.github.io/karmic-resonance/#lumi-dilemma)** · [Run and build instructions](docs/STATIC_REACT_RAG.md) · [Corpus and sources](docs/INTERPRETATION_CORPUS.md) · [Previous version v1](https://github.com/ai-agent-orchestrator/karmic-resonance/tree/v1)
 
-Use a current Chrome or Edge browser; the first real search downloads a model. Server reading is being developed on a separate branch.
+Use a current Chrome or Edge browser; the first real search downloads a model. The repository also includes an opt-in local server reading.
 
 ## Tarot + three databases + LangGraph (initial trial design)
 
-**The public Beta offers a browser-based three-card tarot preview and Lumi Dilemma.** A separate prototype branch has PostgreSQL, Neo4j, Chroma, and LangGraph and has been tested with real databases and a mock LLM. Integration with the current public app and real-LLM validation remain. Extend the MBTI and horoscope model with **78 tarot cards × upright/reversed = 156 meanings**, separating relationships, interpretations, and sessions.
+**The public site offers Lumi Dilemma and a browser-based three-card preview.** The optional local server reading covers **78 cards and 156 upright and reversed meanings** with PostgreSQL, Neo4j, Chroma, and LangGraph.
 
 | Component | Data and responsibility |
 | --- | --- |
@@ -51,19 +51,12 @@ Use a current Chrome or Edge browser; the first real search downloads a model. S
 | **Neo4j** | MBTI, zodiac signs, cards, elements, symbols, and source-backed editorial rules. Bounded 2–3-hop queries return interpretation keywords and evidence paths. |
 | **Chroma** | Original interpretation texts and embeddings by orientation and context. Search with the question and graph keywords while filtering by drawn card, orientation, and dataset edition. |
 | **LangGraph** | Load confirmed draws → graph lookup → semantic retrieval → draft → validation → save, with bounded rewrites and resume. |
-| **React + FastAPI** | Card shuffle/flip presentation, session APIs, and progress events. The server confirms the draw and the UI reveals those same three cards. |
+| **React + FastAPI** | Sequential card reveal, session APIs, and progress events. The server confirms the draw and the UI reveals those same three cards. |
 
-### Remaining development
+### Development status and next steps
 
-| Work | Completion criteria |
-| --- | --- |
-| Verify the integrated reading with live services | The current UI and opt-in server reading were exercised together with a test backend. Repeat the draw, report, reconnect, and resume checks with the configured PostgreSQL, Neo4j, Chroma, and real model. |
-| Validate a real LLM and report quality | Test generation, semantic review, citations, and the rewrite limit with a real model. Compare vector-only retrieval, graph-assisted retrieval, and graph-assisted retrieval with review using fixed questions and draws. Record relevance, missing citations, orientation errors, and latency. |
-| Expand the interpretation corpus | Build on the 780 Chroma entries used for the initial integration trial. Add reviewed, source-linked, versioned passages across spread positions, topics, and facets. The original long-term target is 14,640–35,700 total entries, including the existing corpus. |
-| Verify deployment and operations | Verify Docker Compose startup and performance on real mobile devices. Before public server release, set up authentication, request and cost limits, retention and deletion, and process recovery. |
+- **Built** · The opt-in server preserves the same three cards through reconnect and resume. A versioned PostgreSQL evidence ledger checks 780 source passages against Chroma and records verified source locations and hashes in reports.
+- **Verified locally** · The latest Lumi Dilemma and tarot preview work without server calls. The server reading completed an interrupted and resumed browser session using the test backend.
+- **Next** · Run the integrated flow with live databases and a real LLM, evaluate report quality, expand the reviewed corpus, and verify deployment, mobile performance, and data retention.
 
-[Development plan and branch validation notes](docs/TAROT_ADDITIONAL_DEVELOPMENT.md) · [Local reading setup](docs/TAROT_RUNBOOK.md)
-
-PostgreSQL stores the confirmed draw and question. LangGraph uses Neo4j evidence paths and Chroma passages to draft and validate the report, then resumes the same session if interrupted.
-
-[Detailed trial design](docs/TAROT_3DB_LANGGRAPH_PLAN.md) · [Local Neo4j lab](mbti_lab/README.md)
+[Detailed development and validation](docs/TAROT_ADDITIONAL_DEVELOPMENT.md) · [Local reading setup](docs/TAROT_RUNBOOK.md)

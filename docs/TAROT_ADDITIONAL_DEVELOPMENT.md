@@ -1,37 +1,66 @@
-# 타로 서버 추가개발안 / Tarot Server Development Plan
+# Tarot server · development and validation
+# 타로 서버 개발·검증 기록
 
-## 한국어
-
-공개 사이트는 정적 앱입니다. 서버 리딩은 별도 브랜치에서 질문과 확정된 3장·방향·위치를 PostgreSQL에 저장하고, Neo4j의 근거 경로와 Chroma의 해설 청크를 조회한 뒤, LangGraph에서 초안 작성·검수·최대 2회 재작성·저장·재개를 처리합니다.
-
-- **서버 프로토타입**에는 78장·156개 정역방향 의미, 트랜잭션 기반 뽑기, 판본을 고정한 근거 검색, LangGraph 체크포인트, FastAPI, SSE 진행 이벤트와 React 세션 복구가 구현돼 있습니다. 브랜치 검증 기록에는 실제 3개 DB와 LiteRT를 연결하고 작성·검수에 FakeLLM을 사용한 시험이 있습니다. [구현·검증 기록](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_IMPLEMENTATION_STATUS.md) · [실행 가이드](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_RUNBOOK.md)
-- **별도 카드 UI 브랜치**에는 78장 셔플·뒤집기, 진행 및 리포트 화면, 계약 검증용 모의 API가 있습니다. [카드 UI 구현](https://github.com/ai-agent-orchestrator/karmic-resonance/tree/feat/tarot-card-ui)
-
-### 남은 개발
-
-| 작업 | 완료 기준 |
-| --- | --- |
-| 실제 서비스로 통합 리딩 검증 | 통합 브랜치에서 현재 Lumi Dilemma, 공개 타로 미리보기, 서버 리딩을 서로 다른 빌드로 확인했습니다. 실제 3DB·LLM으로 뽑기·리포트·재접속·재개를 다시 검증합니다. |
-| 실제 LLM과 리포트 품질 검증 | 실제 모델로 생성·의미 검수·근거 인용·재작성 상한을 확인합니다. 같은 질문과 카드로 벡터 단독, 그래프 결합, 검수 추가를 비교하고 관련성·인용 누락·방향 오류·지연을 기록합니다. |
-| 해설 코퍼스 확장 | 현재 연결 시험에서 사용한 Chroma 780개를 바탕으로 출처와 판본을 검수한 위치·주제·관점별 해설을 확장합니다. 원래 계획의 장기 목표는 기존 자료 포함 총 14,640~35,700개입니다. |
-| 배포·운영 검증 | Docker Compose 기동과 실제 모바일 성능을 확인하고, 서버 공개 전 인증·요청 및 비용 제한·보관과 삭제·프로세스 복구를 마련합니다. |
-
-[원래 3DB·LangGraph 설계](TAROT_3DB_LANGGRAPH_PLAN.md) · [구현 인계서](CLAUDE_TAROT_IMPLEMENTATION.md)
+[English](#english) · [한국어](#한국어)
 
 ## English
 
-The public site is a static app. In the server reading branches, PostgreSQL stores the question and three confirmed cards with their orientations and positions. Neo4j finds evidence paths, Chroma retrieves passages, and LangGraph drafts, validates, revises up to twice, saves, and resumes the reading.
+The public site runs Lumi Dilemma and a three-card tarot preview in the browser. The opt-in server reading is available in a locally configured build with a separate FastAPI service. [Local setup and migration](TAROT_RUNBOOK.md)
 
-- **Server prototype** includes 78 cards and 156 upright and reversed meanings, transactional draws, versioned evidence retrieval, LangGraph checkpoints, FastAPI, SSE progress, and React session recovery. The branch records integration tests using all three databases and LiteRT, with FakeLLM for drafting and review. [Implementation and validation](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_IMPLEMENTATION_STATUS.md) · [Runbook](https://github.com/ai-agent-orchestrator/karmic-resonance/blob/feat/tarot-refactor/docs/TAROT_RUNBOOK.md)
-- **Separate card UI branch** has the 78-card shuffle and reveal, progress and report screens, and a mock API for testing the contract. [Card UI implementation](https://github.com/ai-agent-orchestrator/karmic-resonance/tree/feat/tarot-card-ui)
+### What is implemented
 
-### Remaining development
-
-| Work | Completion criteria |
+| Area | Implementation |
 | --- | --- |
-| Verify the integrated reading with live services | The integration branch verifies the current Lumi Dilemma, public tarot preview, and opt-in server reading in separate builds. Repeat the draw, report, reconnect, and resume checks with the configured databases and a real model. |
-| Validate a real LLM and report quality | Test generation, semantic review, citations, and the rewrite limit with a real model. Compare vector-only retrieval, graph-assisted retrieval, and graph-assisted retrieval with review using fixed questions and draws. Record relevance, missing citations, orientation errors, and latency. |
-| Expand the interpretation corpus | Build on the 780 Chroma entries used for the initial integration trial. Add reviewed, source-linked, versioned passages across spread positions, topics, and facets. The original long-term target is 14,640–35,700 total entries, including the existing corpus. |
-| Verify deployment and operations | Verify Docker Compose startup and performance on real mobile devices. Before public server release, set up authentication, request and cost limits, retention and deletion, and process recovery. |
+| Cards and sessions | The server confirms three distinct cards from 78 cards and 156 upright/reversed meanings. PostgreSQL stores the question, positions, orientations, events, and the report. An authenticated session can reconnect and resume with the same draw. |
+| Evidence and retrieval | PostgreSQL holds the versioned source ledger with 780 source passages across the existing learning corpus and tarot. Neo4j supplies relationship paths. Chroma retrieves passages by card, orientation, and edition. The server checks candidate text and provenance against the ledger before drafting, review, and persistence. |
+| Citations and reports | Exact quote checks return a source location only on an exact result. LangGraph checkpoints preserve the session, and review allows up to two rewrites. New reports record verified source addresses and SHA-256 hashes. |
+| Browser integration | Configuring the API URL enables the server reading route. The client retrieves authenticated progress events, restores revealed cards, and rejects draw changes on reconnect. The public build keeps the existing preview and browser search. |
 
-[Original three-database and LangGraph design](TAROT_3DB_LANGGRAPH_PLAN.md) · [Implementation handoff](CLAUDE_TAROT_IMPLEMENTATION.md)
+### What was verified
+
+- **Latest integration** · 21 server tests passed, with seven live-service integration checks skipped. The frontend passed 14 tests, and 11 MBTI and shared-core regression tests passed.
+- **PostgreSQL evidence** · PGlite ran the migrations and published the 780 passages twice with the same manifest. Tests checked rollback, version and scope separation, exact offsets, and rejection of altered candidates.
+- **Browser flow** · At a 390 px Chrome viewport, Lumi Dilemma and the tarot preview issued zero reading API requests. The opt-in FastAPI browser test used the database ledger with simulated graph/vector retrieval and FakeLLM. It exercised an interrupted reading, authenticated SSE, refresh, resume, and a report with verified sources.
+- **Earlier prototype** · The server branch documents live three-store and LiteRT integration with a mock model. [Earlier verification results](TAROT_IMPLEMENTATION_STATUS.md)
+
+### Next steps and completion criteria
+
+| Priority | Work | Completion criteria |
+| --- | --- | --- |
+| 1 | Live server integration | Start the deployed stack and verify three confirmed cards, ownership checks, SSE reconnect, and checkpoint resume against live PostgreSQL, Neo4j, and Chroma. |
+| 2 | Real-model quality | Compare vector-only, graph-assisted, and graph-assisted with review on fixed questions and draws. Track relevance, missing citations, orientation errors, rewrite count, and latency. |
+| 3 | Corpus growth | Add reviewed, versioned passages with traceable sources. The original target of 14,640–35,700 total passages calls for staged content review and retrieval measurement. |
+| 4 | Operations | Verify Docker Compose, actual mobile devices, recovery, request and cost limits, and retention and deletion before public server operation. |
+
+[Original architecture](TAROT_3DB_LANGGRAPH_PLAN.md) · [Reusable evidence ledger and future legal AI work](DB_EVIDENCE_PLAN.ko.md)
+
+## 한국어
+
+공개 사이트에서 Lumi Dilemma와 타로 3장 미리보기를 브라우저로 이용할 수 있다. 선택형 서버 리딩은 로컬 빌드에서 API 주소를 설정하고 FastAPI를 별도로 실행해 사용한다. [로컬 실행·마이그레이션 안내](TAROT_RUNBOOK.md)
+
+### 개발 완료
+
+| 영역 | 구현 내용 |
+| --- | --- |
+| 카드와 세션 | 타로 78장·정역방향 의미 156개를 지원한다. 서버가 중복 없는 3장을 확정하고, PostgreSQL에 질문·카드 위치 및 방향·이벤트·리포트를 기록한다. 인증된 세션은 같은 카드로 재접속·재개할 수 있다. |
+| 근거 원장과 검색 | PostgreSQL에 기존 학습 자료와 타로 원문 780개를 판본별로 보관한다. Neo4j에서 관계 경로를 조회하고 Chroma에서 카드·방향·판본이 맞는 해설을 찾는다. 작성·검수·저장 전에 후보 본문과 출처를 원장과 대조한다. |
+| 인용과 리포트 | 인용문이 정확히 일치했을 때 원문 위치를 반환한다. LangGraph 체크포인트로 세션을 이어가며 검수 후 최대 2회 재작성한다. 새 리포트에는 검증한 근거 주소와 SHA-256 해시를 저장한다. |
+| 브라우저 통합 | API 주소를 설정한 빌드에서 서버 리딩을 선택할 수 있다. 인증된 진행 이벤트를 받고 공개한 카드를 복원하며, 재접속 시 다른 카드나 방향이 오면 응답을 거부한다. 공개 빌드에서는 기존 미리보기와 브라우저 검색을 이용할 수 있다. |
+
+### 검증 완료
+
+- **이번 통합** · 서버 테스트 21개, 프런트엔드 14개, 기존 MBTI·공통 코어 11개가 통과했다. 실제 저장소를 함께 연결하는 통합 테스트 7개는 이번 실행에서 건너뛰었다.
+- **근거 원장** · PGlite에서 마이그레이션 후 780개 원문을 두 번 올려 같은 매니페스트를 확인했다. 부분 실패 롤백, 판본·범위 분리, 정확 일치 위치, 변조 후보 차단을 시험했다.
+- **브라우저** · Chrome 390px 화면에서 공개 Lumi Dilemma와 타로 미리보기의 리딩 API 요청은 0건이었다. 서버 빌드는 FastAPI, DB 원장, 모의 그래프·벡터 조회, FakeLLM으로 시험했다. 인증 SSE, 중단 후 새로고침, 동일 카드 재개, 검증 근거가 붙은 리포트를 확인했다.
+- **이전 서버 프로토타입** · 실제 3DB·LiteRT와 모의 LLM을 연결한 기록이 있다. [이전 검증 기록](TAROT_IMPLEMENTATION_STATUS.md)
+
+### 다음 단계와 완료 기준
+
+| 순서 | 작업 | 완료 기준 |
+| --- | --- | --- |
+| 1 | 실제 서버 통합 검증 | 실제 PostgreSQL·Neo4j·Chroma를 띄워 동일 카드 3장, 세션 소유권, SSE 재접속, 체크포인트 재개를 끝까지 확인한다. |
+| 2 | 실제 LLM 품질 평가 | 고정 질문과 뽑기로 벡터 단독, 그래프 결합, 검수 추가를 비교한다. 관련성, 인용 누락, 방향 오류, 재작성 횟수와 지연을 기록한다. |
+| 3 | 해설 확장 | 출처와 판본이 있는 자료를 검수해 추가한다. 원안의 총 14,640–35,700개 목표는 단계별 콘텐츠 검수와 검색 품질 측정이 필요하다. |
+| 4 | 배포·운영 검증 | 공개 서버 운영 전에 Docker Compose, 실기기 모바일 성능, 장애 복구, 요청·비용 제한과 보관·삭제를 검증한다. |
+
+[원래 3DB 설계](TAROT_3DB_LANGGRAPH_PLAN.md) · [재사용 가능한 근거 원장과 법률 AI 후속 개발안](DB_EVIDENCE_PLAN.ko.md)
