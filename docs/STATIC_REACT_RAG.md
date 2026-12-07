@@ -1,6 +1,6 @@
 # Explore Your Little Universe — static GraphRAG lab
 
-[Open the live playground](https://ai-agent-orchestrator.github.io/explore-your-little-universe/)
+[Open the live playground](https://ai-agent-orchestrator.github.io/karmic-resonance/#lumi-dilemma)
 
 **A playful daily-action lab inspired by MBTI and astrology.**
 
