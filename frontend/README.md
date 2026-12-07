@@ -1,6 +1,6 @@
 # Explore Your Little Universe — static React app
 
-[Open the public playground](https://ai-agent-orchestrator.github.io/explore-your-little-universe/)
+[Open the public playground](https://ai-agent-orchestrator.github.io/karmic-resonance/#lumi-dilemma)
 
 ```powershell
 npm ci
