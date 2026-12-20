@@ -1,6 +1,6 @@
 # 타로 실험 모드 실행·검증
 
-2026-11-22 · [리팩터링 실행 계획](TAROT_REFACTORING_PLAN.md) R0~R6 구현.
+2026-11-22 · R0~R6 구현.
 
 기존 정적 Beta는 그대로 실행된다. 타로 모드는 별도의 로컬 FastAPI와 PostgreSQL·Neo4j·Chroma를 사용한다. `VITE_TAROT_API_URL` 없이 빌드하면 타로 탭과 타로 JavaScript 청크가 생성되지 않는다. `v1`, 기존 600개 스냅샷, 공개 Cypher import 파일, 루미 그림, Pages 워크플로는 변경하지 않았다.
 
@@ -40,7 +40,7 @@ docker compose --env-file .env.tarot -f tarot_lab/compose.yaml up -d
 
 마이그레이션은 `lumi.schema_migrations`로 적용 이력을 관리한다. 서비스 테이블은 `lumi`, 체크포인터 테이블은 `langgraph` 스키마에 생성한다. 기존 Neo4j 데이터는 지우지 않는다. Chroma는 임베디드 `PersistentClient`이며 별도 서버를 띄우지 않는다.
 
-기존 인덱스가 이미 있다면 마이그레이션 후 `--postgres`만 실행하고 서버를 재시작해도 된다. 원장과 Chroma 판본·본문·출처가 어긋나면 서버 리딩은 `evidence_mismatch`로 실패한다. [공통 근거 저장소 개발안](DB_EVIDENCE_PLAN.ko.md)에 재사용 범위와 검증 절차가 있다.
+기존 인덱스가 이미 있다면 마이그레이션 후 `--postgres`만 실행하고 서버를 재시작해도 된다. 원장과 Chroma 판본·본문·출처가 어긋나면 서버 리딩은 `evidence_mismatch`로 실패한다.
 
 현재 지식 범위는 카드 78장, 의미 156개, 타로 해설 180개(모든 의미의 일반 해설 156개 + 탑·별·은둔자의 상황별 24개)다. Chroma 총량은 기존 600개 포함 **780개**다. 타로 `RagChunk`의 벡터는 Neo4j에 저장하지 않으며 정적 `graph.json`에도 넣지 않는다. 향후 타로 780개·수만 개 해설 목표는 별도 콘텐츠 작업이다.
 
