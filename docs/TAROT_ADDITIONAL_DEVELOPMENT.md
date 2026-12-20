@@ -32,7 +32,7 @@ The public site runs Lumi Dilemma and a three-card tarot preview in the browser.
 | 3 | Corpus growth | Add reviewed, versioned passages with traceable sources. The original target of 14,640–35,700 total passages calls for staged content review and retrieval measurement. |
 | 4 | Operations | Verify Docker Compose, actual mobile devices, recovery, request and cost limits, and retention and deletion before public server operation. |
 
-[Original architecture](TAROT_3DB_LANGGRAPH_PLAN.md) · [Reusable evidence ledger and future legal AI work](DB_EVIDENCE_PLAN.ko.md)
+[Original architecture](TAROT_3DB_LANGGRAPH_PLAN.md)
 
 ## 한국어
 
@@ -63,4 +63,4 @@ The public site runs Lumi Dilemma and a three-card tarot preview in the browser.
 | 3 | 해설 확장 | 출처와 판본이 있는 자료를 검수해 추가한다. 원안의 총 14,640–35,700개 목표는 단계별 콘텐츠 검수와 검색 품질 측정이 필요하다. |
 | 4 | 배포·운영 검증 | 공개 서버 운영 전에 Docker Compose, 실기기 모바일 성능, 장애 복구, 요청·비용 제한과 보관·삭제를 검증한다. |
 
-[원래 3DB 설계](TAROT_3DB_LANGGRAPH_PLAN.md) · [재사용 가능한 근거 원장과 법률 AI 후속 개발안](DB_EVIDENCE_PLAN.ko.md)
+[원래 3DB 설계](TAROT_3DB_LANGGRAPH_PLAN.md)
